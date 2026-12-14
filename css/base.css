@@ -1,0 +1,150 @@
+/* =========================================================
+   BASE — o mundo humano / editorial
+   ========================================================= */
+
+:root {
+  --paper: #cbcac6;      /* um só cinzento editorial, do ecrã inicial até ao fim */
+  --ink: #1c1c1a;
+  --machine: #050505;
+  --edge: #5c5c5c;
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  overflow-anchor: none;         /* o texto que contorna a caixa não pode arrastar o scroll */
+  scrollbar-gutter: stable;      /* evita saltos de layout quando o scroll é bloqueado */
+}
+
+body {
+  overflow-anchor: none;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html.locked { overflow: hidden; }
+[hidden] { display: none !important; }
+
+/* ---------- Ecrã inicial ---------- */
+
+.intro {
+  position: relative;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+/* o ecrã inteiro é o bloco cinzento: título centrado, em baixo, sem moldura */
+.intro-block {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;            /* ao centro... */
+  justify-content: flex-end;      /* ...e em baixo */
+  padding: 0 clamp(24px, 8vw, 140px) clamp(90px, 20vh, 220px);
+  text-align: center;
+}
+
+.intro-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(28px, 3.6vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 13px;
+  opacity: .4;
+  animation: cue 2.4s ease-in-out infinite;
+}
+
+@keyframes cue {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 6px); }
+}
+
+/* ---------- Texto ---------- */
+
+.story-wrap {
+  padding: 10vh 0 45vh;
+}
+
+.story {
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 0 24px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;      /* as palavras coladas da história também partem */
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+.story.in {
+  opacity: 1;
+  transform: none;
+}
+
+.sect { padding-right: .06em; }
+
+/* frase que a máquina vai cortar: primeiro riscada, depois apagada letra a letra */
+.s.striking {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.s.deleting { text-decoration: none; }
+
+/* Scramble Text */
+.scrambling { font-weight: 700; }
+
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  margin: 0 1px;
+  background: currentColor;
+  vertical-align: -0.16em;
+}
+
+.load-error {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .story { font-size: 15px; }
+  .intro-block { padding-bottom: 26vh; }
+}
+
+/* palavras e frases da máquina: ficam na letra da máquina, para se notar */
+.w.scrambling,
+.w.machined,
+.s.machined {
+  font-family: var(--mono);
+  font-size: .84em;
+  letter-spacing: -.01em;
+}
+.s.machined { font-weight: 400; }

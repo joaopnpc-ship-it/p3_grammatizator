@@ -1,0 +1,454 @@
+/* =========================================================
+   ACTS — o que dá arco narrativo à peça
+   a máquina em cena (e as palavras presas lá dentro) ·
+   cicatrizes · a voz das palavras na parte 2 · a revolta ·
+   o corte de luz · o regresso das palavras
+   ========================================================= */
+
+/* ---------- cicatriz: onde estava uma frase cortada ---------- */
+.scar {
+  display: inline-block;
+  width: 2.4em;
+  height: .5em;
+  margin: 0 .3em;
+  vertical-align: .12em;
+  /* um corte fechado com pontos de costura */
+  background:
+    linear-gradient(#8b8984, #8b8984) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 4px, #8b8984 4px 5px, transparent 5px 8px) center / 100% 100% no-repeat;
+  opacity: .75;
+}
+
+/* ---------- a máquina em cena: um retângulo preto no canto ---------- */
+/* o "lixo": as palavras que a máquina comeu, como texto corrido, as últimas em baixo */
+.belly {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 7px 9px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: .04em;
+  text-align: justify;
+  word-break: break-all;
+  color: #f1f0ec;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dock canvas.code { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dock .belly { display: none; }
+.dock {
+  position: fixed;
+  right: clamp(14px, 2.4vw, 36px);
+  bottom: clamp(14px, 3vh, 32px);
+  z-index: 45;
+  /* cresce pouco e devagar, com o que come */
+  width: var(--dock-w, 120px);
+  height: var(--dock-h, 78px);
+  background: #8f8e89;             /* cinzento: a máquina, ainda discreta */
+  border: 1px solid #7d7c77;
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 100% 100%;
+  transition: opacity .6s ease, width 1.6s ease-in-out, height 1.6s ease-in-out;
+  pointer-events: none;
+}
+.dock.on { opacity: 1; }
+.dock.on.off { opacity: 0; }
+
+/* engole */
+.dock.gulp { animation: gulp .35s ease-out; }
+@keyframes gulp { 40% { transform: scale(1.03, .97); } }
+
+/* o texto contorna o retângulo quando ele entra na coluna (js/wrap.js) */
+.wrap-spacer { float: right; width: 0; height: 0; }
+.wrap-hole { float: right; clear: right; width: 0; height: 0; }
+
+/* palavras a voar do texto para dentro da máquina */
+.fly.code { font-family: var(--mono); font-size: 12px !important; color: #5f5e5a; }
+.fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 46;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* parte 2: inquieta → a rebentar → partida */
+.dock.restless { animation: restless .5s steps(3, end) infinite; }
+.dock.restless .belly { color: #a8a7a2; }
+@keyframes restless {
+  33% { transform: translate(-2px, 1px) rotate(-.6deg); }
+  66% { transform: translate(2px, -1px) rotate(.6deg); }
+}
+.dock.bursting { animation: bursting .12s steps(2, end) infinite; }
+.dock.bursting .belly { color: #d0d0cb; }
+@keyframes bursting {
+  50% { transform: translate(-4px, 2px) scale(1.08, .95) rotate(-1.5deg); }
+}
+.dock.broken {
+  animation: none;
+  transition: transform 1.3s cubic-bezier(.5, 0, .8, .4), opacity 1.3s;
+  transform: translate(-40px, 60vh) rotate(34deg);
+  opacity: .9;
+}
+.dock.broken .belly { opacity: 0; }
+
+/* na parte 2 a caixa fica gorda, mas no canto, para a máquina de escrever se ver */
+html.p2 .dock { z-index: 230; }
+
+
+/* ---------- parte 2: o contrato ---------- */
+#p2-hud {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 205;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+  font: 11px/16px "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--dim);
+  white-space: nowrap;
+}
+#p2-hud b { color: var(--ink); font-weight: 600; }
+#p2-hud .tick b { animation: tick .8s ease-out; }
+@keyframes tick { 0% { background: var(--ink); color: var(--bg); } }
+#p2 .tm.sold { color: var(--ink); }
+#p2 .tm.returned { color: var(--dim); text-decoration: line-through; }
+#p2 main { padding-top: 46px; }
+@media (max-width: 700px) { #p2-hud { font-size: 9px; gap: 2px 10px; top: 4px; } #p2 aside { padding-top: 30px; } }
+
+/* ---------- parte 2: a voz das palavras nas linhas da máquina ---------- */
+#p2 .row.human .txt {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+#p2 .row.human { height: 26px; }
+#p2 .answer {
+  font: italic 16px var(--serif);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 0 1px;
+  cursor: pointer;
+}
+#p2 .answer:hover,
+#p2 .answer:focus-visible { outline: none; border-bottom-width: 2px; }
+#p2 .answer.not { opacity: .3; }
+#p2 .answer:disabled { cursor: default; }
+
+/* a alavanca chama */
+.lever-call { animation: call 1.1s ease-in-out infinite; }
+@keyframes call { 50% { filter: drop-shadow(0 0 6px currentColor); transform: translateY(4px); } }
+
+/* ---------- as palavras fogem da caixa ---------- */
+.fly.escape { z-index: 245; font-size: 16px; }
+@media (prefers-color-scheme: dark) { html.p2 .fly.escape { color: #ecebe7; } }
+
+/* ---------- o cartão branco: a voz das palavras ---------- */
+.card-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 248;
+  background: rgba(0, 0, 0, .42);
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.card-veil.on { opacity: 1; }
+
+.card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 250;
+  width: min(560px, 90vw);
+  padding: 34px 40px 30px;
+  background: #f3f2ee;
+  color: #1c1c1a;
+  font-family: var(--serif);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  transform: translate(-50%, -46%);
+  opacity: 0;
+  transition: opacity .6s ease, transform .6s ease;
+}
+.card.on { opacity: 1; transform: translate(-50%, -50%); }
+.card { text-align: center; }
+.card-line { margin: 0 0 12px; font-size: 19px; line-height: 1.4; text-wrap: balance; }
+.card-line:last-of-type { margin-bottom: 0; }
+.card-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; margin-top: 26px; }
+.card-choices button {
+  font: 17px var(--serif);
+  color: #1c1c1a;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 3px 1px;
+  cursor: pointer;
+}
+.card-choices button:hover,
+.card-choices button:focus-visible { outline: none; border-bottom-width: 2px; }
+
+/* a instrução da alavanca: no topo, sem tapar o texto */
+.card.card-top {
+  top: 54px;
+  width: auto;
+  max-width: 90vw;
+  padding: 12px 22px;
+  transform: translate(-50%, -8px);
+}
+.card.card-top.on { transform: translate(-50%, 0); }
+.card.card-top .card-line { font-size: 17px; }
+
+/* a frase final */
+.caption {
+  position: fixed;
+  left: 50%;
+  bottom: 7vh;
+  z-index: 260;
+  width: min(640px, 88vw);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font: italic 19px/1.4 var(--serif);
+  color: #d6d4cf;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.caption.on { opacity: 1; }
+html.after .intro-block { flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px; text-align: center; }
+.byline {
+  margin: -6px 0 0;
+  font: clamp(18px, 1.8vw, 24px)/1.2 var(--serif);
+  color: var(--ink);
+  opacity: .8;
+  animation: home 2s ease both .6s;
+}
+.after-line {
+  margin: 0;
+  max-width: 34ch;
+  font: italic clamp(17px, 1.6vw, 21px)/1.4 var(--serif);
+  color: var(--ink);
+  animation: home 2.4s ease both 1.2s;
+}
+
+/* ---------- corte de luz ---------- */
+html.p2, html.p2 body { background: #000; }   /* por trás da máquina só há preto */
+
+.flicker { animation: flicker .14s steps(2, end) infinite; }
+@keyframes flicker { 50% { opacity: .55; } }
+
+.power-off {
+  animation: crt .9s cubic-bezier(.7, 0, .3, 1) forwards !important;
+  transform-origin: 50% 50%;
+}
+@keyframes crt {
+  0%   { transform: scale(1, 1); filter: brightness(1); }
+  45%  { transform: scale(1, .004); filter: brightness(3); }
+  80%  { transform: scale(.25, .004); filter: brightness(4); }
+  100% { transform: scale(0, 0); filter: brightness(0); }
+}
+
+/* ---------- final A: as palavras voltam para casa ---------- */
+html.after,
+html.after body { background: #0c0c0b; }
+html.after { --ink: #d6d4cf; }
+html.after .story,
+html.after .frag { color: var(--ink); }
+html.after .intro { height: 46vh; }
+html.after .intro-block { padding-bottom: 6vh; }
+html.after .scroll-cue { display: none; }
+html.after .intro-title { color: var(--ink); }
+html.after .story-wrap { padding-top: 4vh; }
+
+/* o que voltou fica marcado: a costura continua por baixo */
+.back {
+  text-decoration: underline dashed #8b8984 1px;
+  text-underline-offset: .28em;
+  animation: home 1.6s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes home {
+  from { opacity: 0; filter: blur(3px); }
+}
+html.after .story .w.back,
+html.after .story .s.back { font-family: var(--serif); font-size: 1em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dock, .dock.gulp, .dock.restless, .dock.bursting, .bw { animation: none; }
+  .power-off { animation-duration: .01s !important; }
+}
+
+/* ---------- créditos, partidos como o texto ---------- */
+.credits {
+  padding: 14vh clamp(16px, 6vw, 90px) 30vh;
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--serif);
+  color: var(--ink);
+}
+.credits-lead {
+  margin: 0 0 4vh;
+  font-style: italic;
+  font-size: 15px;
+  opacity: .7;
+  text-align: center;
+}
+.credits-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8vw minmax(0, 1fr);
+  row-gap: .15em;
+  font-size: clamp(30px, 4.4vw, 60px);
+  line-height: 1.05;
+}
+.piece.L { grid-column: 1; }
+.piece.R { grid-column: 3; }
+.piece.r { text-align: right; }
+.piece.l { text-align: left; }
+.piece.indent { padding-left: 1.4em; }
+.piece.indent2 { padding-left: 2.6em; }
+.piece.spaced { letter-spacing: .22em; }
+.piece.L { margin-top: .4em; }
+.piece { animation: home 1.8s ease both; }
+
+/* a cópia escondida onde o wrap faz as contas (js/wrap.js) */
+.story.wrap-probe {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  height: 4000px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+  transform: none;
+  transition: none;
+  visibility: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* a máquina no canto a tremer (shakeDock em js/dock.js): cada NO, mais forte */
+.dock.on.shaking { animation: dockshake var(--shake-t, .14s) steps(2, end) infinite; }
+@keyframes dockshake {
+  0%   { transform: translate(calc(var(--shake, 2px) * -1), 0) rotate(-.4deg); }
+  50%  { transform: translate(var(--shake, 2px), calc(var(--shake, 2px) * -.5)) rotate(.4deg); }
+  100% { transform: translate(calc(var(--shake, 2px) * -.5), calc(var(--shake, 2px) * .5)); }
+}
+@media (prefers-reduced-motion: reduce) { .dock.on.shaking { animation: none; } }
+
+/* =========================================================
+   VERSÃO CONTÍNUA (um só scroll)
+   ========================================================= */
+
+/* o fundo muda devagar com o scroll (js/main.js) */
+html, body { transition: background-color .25s linear; }
+
+/* depois de assinar: o texto é da máquina — letra de máquina */
+.story.mech { font-family: var(--mono); font-size: 14px; letter-spacing: -.01em; }
+.story.mech .flow { hyphens: auto; }
+
+/* as palavras que caíram deixam o seu espaço vazio */
+.gone { visibility: hidden; }
+
+/* a cair pelo ecrã abaixo (js/heap.js) */
+.falling {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  white-space: pre;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+/* créditos: riscados, e as letras caem */
+.credits {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 10vh 24px;
+}
+.credits .made { margin: 0 0 14px; font: 12px var(--mono); letter-spacing: .14em; text-transform: lowercase; opacity: .7; }
+.credits .name {
+  position: relative;
+  margin: 0;
+  font: 400 clamp(30px, 4.6vw, 54px)/1.15 var(--serif);
+}
+.credits .name::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 56%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0) rotate(-.6deg);
+  transform-origin: 0 50%;
+  transition: transform 1.3s cubic-bezier(.45, 0, .2, 1);
+}
+.credits .name.struck::after { transform: scaleX(1) rotate(-.6deg); }
+.credits .name.gone { visibility: hidden; }
+.credits .after { opacity: 0; transition: opacity 1.2s ease; }
+.credits .after.on { opacity: 1; }
+.credits .made.after { margin: 34vh 0 0; }   /* bem mais abaixo */
+.credits .machine-credit { margin: 0; font: 600 clamp(15px, 2.2vw, 24px) var(--mono); letter-spacing: .02em; }
+
+/* o monte de palavras, no fim */
+.heap { position: relative; height: 100vh; }
+.heap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* a passagem para letra de máquina, frase a frase (js/flow.js) */
+.story .to-mech { font-family: var(--mono); font-size: 14px; letter-spacing: -.01em; animation: tomech .45s ease-out; }
+@keyframes tomech { 0% { opacity: .2; filter: blur(1.5px); } 100% { opacity: 1; filter: none; } }
+
+/* a chuva de palavras que cai do texto para o monte (js/heap.js) */
+canvas.rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; }
+
+/* depois do monte: cada vez mais texto, até ocupar o ecrã; no fim o título e o autor */
+.wall { position: relative; height: 230vh; }
+.wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.endtitle {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: #e9e8e4;
+  padding: 0 24px;
+  opacity: 0;
+  transition: opacity 2.4s ease;
+  isolation: isolate;
+}
+.endtitle::before {                 /* um escuro suave por trás, para o título se ler sobre o texto */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 34% at 50% 50%, rgba(0, 0, 0, .9), rgba(0, 0, 0, 0) 100%);
+  z-index: -1;
+}
+.endtitle.on { opacity: 1; }
+.endtitle-title { margin: 0; font: 400 clamp(28px, 4.4vw, 56px)/1.1 var(--serif); font-style: normal; }
+.endtitle-author { margin: 0; font: 400 clamp(16px, 1.8vw, 22px) var(--serif); font-style: normal; color: #a9a8a3; }

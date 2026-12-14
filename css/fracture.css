@@ -1,0 +1,71 @@
+/* =========================================================
+   FRACTURE — a página partida
+   O texto sai da coluna e espalha-se pela largura do ecrã,
+   em fragmentos soltos com três profundidades.
+   ========================================================= */
+
+.story.fractured {
+  max-width: none;
+  width: 100%;
+  padding: 0 clamp(16px, 4vw, 64px);
+  font-size: 15px;
+  line-height: 1.42;
+}
+
+.frags { position: relative; }
+
+.frag {
+  position: absolute;
+  transform: translate(0, var(--py, 0px)) rotate(var(--rot, 0deg));
+  animation: crack .7s cubic-bezier(.2, .85, .25, 1) both;
+  animation-delay: var(--delay, 0ms);
+  will-change: transform;
+}
+
+/* ---------- profundidade ---------- */
+
+.frag.d-near { font-size: 1.12em; color: var(--ink); }
+.frag.d-mid  { font-size: .96em;  color: #2e2d2a; }
+.frag.d-far  { font-size: .82em;  color: #6d6b66; }
+
+/* ---------- trechos dentro de cada fragmento ---------- */
+
+.seg { text-align: justify; }
+.seg::after { content: ""; display: block; clear: both; }   /* o recorte não passa para o trecho seguinte */
+.seg.spaced { letter-spacing: .22em; word-spacing: .25em; }
+
+.bite {
+  shape-margin: .25em;
+  pointer-events: none;
+}
+
+@keyframes crack {
+  from {
+    opacity: 0;
+    transform: translate(var(--from, 0px), var(--py, 0px)) rotate(0deg);
+  }
+}
+
+/* abanão quando a página parte */
+body.shake .story { animation: shake .34s steps(2, end); }
+
+@keyframes shake {
+  25% { transform: translate(-4px, 1px); }
+  50% { transform: translate(4px, -1px); }
+  75% { transform: translate(-2px, 0); }
+}
+
+/* a máquina "arranja" o texto de volta */
+.flow.restoring { animation: settle .7s ease both; }
+
+@keyframes settle {
+  from { opacity: 0; filter: blur(2px); }
+}
+
+@media (max-width: 640px) {
+  .story.fractured { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frag { animation: none; transform: rotate(var(--rot, 0deg)); }
+}

@@ -1,0 +1,203 @@
+/* =========================================================
+   MACHINE — os pop-ups / o parafuso
+   ========================================================= */
+
+.machine-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: transparent;       /* sem escurecer: o texto continua visível por baixo */
+}
+
+.machine-popup {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  /* só o retângulo preto, sem relevo; cresce um pouco com o que a máquina come */
+  transform: translate(-50%, -50%) scale(var(--girth, 1));
+  z-index: 60;
+  width: min(640px, 92vw);
+  min-height: 150px;
+  padding: 30px 44px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--machine);
+  border: 1px solid var(--edge);
+  color: #fff;
+  font-family: var(--mono);
+}
+
+.machine-msg {
+  margin: 0;
+  min-height: 2.9em;
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: .01em;
+  white-space: pre-line;
+}
+
+.machine-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  visibility: hidden;            /* só aparecem depois da máquina "escrever" */
+}
+
+.machine-popup.ready .machine-actions { visibility: visible; }
+
+.machine-btn {
+  width: 64px;
+  height: 19px;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 17px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #cfcfcf;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.machine-btn:hover,
+.machine-btn:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+
+.machine-btn.faded   { opacity: .4; }
+.machine-btn.faint   { opacity: .2; }
+.machine-btn.whisper { opacity: .09; border-color: transparent; }          /* quase invisível, mas clicável */
+.machine-btn.ghost   { opacity: .16; border-color: transparent; pointer-events: none; cursor: default; }  /* só o rasto do NO */
+
+/* ---------- variantes da escalada ---------- */
+
+.machine-popup.big { width: min(580px, 92vw); }
+.machine-popup.big .machine-msg { font-size: 25px; }
+
+.machine-popup.huge { width: min(800px, 94vw); min-height: 172px; }
+.machine-popup.huge .machine-msg {
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+/* ---------- cascata final ---------- */
+
+.cascade-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+
+.machine-popup.cascade {
+  transform: none;
+  min-height: 0;
+  padding: 26px 32px 14px;
+}
+
+.machine-popup.cascade .machine-msg {
+  min-height: 0;
+  font-size: var(--fs, 26px);
+  font-weight: 700;
+  text-shadow: -5px 0 0 rgba(255, 255, 255, .28), 3px 1px 0 rgba(255, 255, 255, .12);
+}
+
+.machine-popup.cascade.final {
+  transform: translate(-50%, -50%) scale(var(--girth, 1));
+  animation: none;
+}
+
+@keyframes jitter {
+  50% { transform: translate(1px, -1px); }
+}
+
+/* ---------- desfecho ---------- */
+
+.blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+}
+
+html.void,
+html.void body { background: #000; cursor: none; }
+
+/* ---------- a máquina chateada ---------- */
+
+.machine-popup.angry { animation: refuse .5s steps(3, end) both; }
+
+@keyframes refuse {
+  0%   { transform: translate(-50%, -50%) scale(var(--girth, 1)); }
+  20%  { transform: translate(calc(-50% - 14px), calc(-50% + 3px)) scale(var(--girth, 1)); }
+  40%  { transform: translate(calc(-50% + 12px), calc(-50% - 4px)) scale(var(--girth, 1)); }
+  60%  { transform: translate(calc(-50% - 9px), -50%) scale(var(--girth, 1)); }
+  80%  { transform: translate(calc(-50% + 6px), calc(-50% + 2px)) scale(var(--girth, 1)); }
+  100% { transform: translate(-50%, -50%) scale(var(--girth, 1)); }
+}
+
+.rage-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.rage-flash.on { opacity: 1; }
+
+body.rage .story { animation: rage .7s steps(4, end); }
+
+@keyframes rage {
+  15% { transform: translate(-14px, 3px) rotate(-.4deg); }
+  30% { transform: translate(12px, -4px) rotate(.4deg); }
+  45% { transform: translate(-9px, 2px); }
+  60% { transform: translate(7px, -2px); }
+  80% { transform: translate(-3px, 0); }
+}
+
+/* ---------- a caixa em 3D (transição para a parte 2) ---------- */
+@property --d { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+.stage3d {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  perspective: 1300px;
+  pointer-events: none;
+}
+.prism {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+.face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #050505;
+  border: 1px solid #3c3c3c;
+  backface-visibility: hidden;
+}
+.face.front { display: flex; align-items: center; padding: 0 44px; color: #fff; font-family: var(--mono); }
+.face.front .machine-msg { font-size: clamp(28px, 3.4vw, 42px); font-weight: 700; text-shadow: -5px 0 0 rgba(255,255,255,.28), 3px 1px 0 rgba(255,255,255,.12); }
+.face.back { background: #000; border-color: #000; }
+.face.side.right, .face.side.left { background: linear-gradient(90deg, #1b1b1b, #0b0b0b); }
+.face.side.top { background: linear-gradient(#2a2a2a, #121212); }
+.face.side.bottom { background: #080808; }
+
+/* a passagem para o preto (js/cascade.js) */
+.fade-black {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
